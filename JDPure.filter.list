@@ -1,38 +1,41 @@
-# 京东去广告与界面极致精简 (Quantumult X 分流规则)
-# 原作者: Hey-sayiwanna (v18)
+# 京东去广告与界面极致精简（Quantumult X 分流规则）
+# 原项目作者: Hey-sayiwanna (https://github.com/Hey-sayiwanna/Surge-Modules)
+# 适用版本: JDPure v19 | 仅供个人学习研究与交流使用，禁止商业用途
+# 注意事项: 引用时请勿设置 force-policy（保持规则自带的 reject / direct 策略），并置于通用广告过滤与国内直连规则之前
 
-# 阻断京东双栈与京东云 HTTPDNS，防止核心网关绕过 MitM
-HOST, dns.jd.com, reject
-HOST, httpdns.jdcloud.com, reject
-IP-CIDR, 101.124.19.122/32, reject, no-resolve
-IP-CIDR, 103.224.222.208/32, reject, no-resolve
-IP-CIDR, 106.39.206.21/32, reject, no-resolve
-IP-CIDR, 106.39.206.25/32, reject, no-resolve
-IP-CIDR, 106.39.206.70/32, reject, no-resolve
-IP6-CIDR, 2402:db40:5100:1011::5/128, reject, no-resolve
+# 1. 阻断京东双栈与京东云 HTTPDNS（强制客户端回退系统 DNS，确保核心网关受 MITM 接管）
+host, dns.jd.com, reject
+host, httpdns.jdcloud.com, reject
+ip-cidr, 101.124.19.122/32, reject, no-resolve
+ip-cidr, 103.224.222.208/32, reject, no-resolve
+ip-cidr, 106.39.206.21/32, reject, no-resolve
+ip-cidr, 106.39.206.25/32, reject, no-resolve
+ip-cidr, 106.39.206.70/32, reject, no-resolve
+ip6-cidr, 2402:db40:5100:1011::5/128, reject, no-resolve
 
-# 纯广告 DSP 投放、商业曝光追踪与随机调试探测域名秒断
-HOST-WILDCARD, *.jddebug.com, reject
-HOST-SUFFIX, jddebug.com, reject
-HOST-SUFFIX, jzt.jd.com, reject
-HOST-SUFFIX, img-x.jd.com, reject
-HOST-SUFFIX, c-nfa.jd.com, reject
-HOST-SUFFIX, cm.jd.com, reject
-HOST-SUFFIX, ad.3.cn, reject
-HOST-SUFFIX, bdsp.x.jd.com, reject
-HOST-SUFFIX, bdsp-x.jd.com, reject
-HOST-SUFFIX, dsp-x.jd.com, reject
-HOST-SUFFIX, jd.c-ptsp.com.cn, reject
-HOST-SUFFIX, janapi.jd.com, reject
+# 2. 纯广告 DSP 投放、商业曝光追踪与随机调试探测域名连接层秒断
+# （显式保留 kepler / du.jd.com / mapi.m.jd.com / u.jd.com / waapdg.jd.com，确保外链跳转与加购风控正常）
+host-suffix, jddebug.com, reject
+host-suffix, jzt.jd.com, reject
+host-suffix, img-x.jd.com, reject
+host-suffix, c-nfa.jd.com, reject
+host-suffix, cm.jd.com, reject
+host-suffix, ad.3.cn, reject
+host-suffix, bdsp.x.jd.com, reject
+host-suffix, bdsp-x.jd.com, reject
+host-suffix, dsp-x.jd.com, reject
+host-suffix, jd.c-ptsp.com.cn, reject
+host-suffix, janapi.jd.com, reject
 
-# 核心业务、外链跳转与图片 CDN 直连快速通道
-HOST-SUFFIX, jd.com, direct
-HOST-SUFFIX, jddj.com, direct
-HOST-SUFFIX, 360buyimg.com, direct
-HOST-SUFFIX, 360buy.com, direct
-HOST-SUFFIX, 3.cn, direct
-HOST-SUFFIX, jdpay.com, direct
-HOST-SUFFIX, 300hu.com, direct
-HOST-SUFFIX, healthjd.com, direct
-HOST-SUFFIX, jkcsjd.com, direct
-HOST-SUFFIX, jingxi.com, direct
+# 3. 京东核心业务、支付、外链跳转与图片 CDN 直连保护通道
+# （防止下游第三方通用广告规则误杀京东口令/返利跳转，跳过 GEOIP CN 同步 DNS 解析，防止误走海外代理触发风控）
+host-suffix, jd.com, direct
+host-suffix, jddj.com, direct
+host-suffix, 360buyimg.com, direct
+host-suffix, 360buy.com, direct
+host-suffix, 3.cn, direct
+host-suffix, jdpay.com, direct
+host-suffix, 300hu.com, direct
+host-suffix, healthjd.com, direct
+host-suffix, jkcsjd.com, direct
+host-suffix, jingxi.com, direct

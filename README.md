@@ -9,7 +9,7 @@
 
 ### 手动订阅地址（备用）
 
-#### 1. 京东去广告精简 (v18)
+#### 1. 京东去广告精简 (v19)
 - 分流：`https://raw.githubusercontent.com/chb1991/QX-Scripts/main/JDPure.filter.list`
 - 重写：`https://raw.githubusercontent.com/chb1991/QX-Scripts/main/JDPure.rewrite.snippet`
 

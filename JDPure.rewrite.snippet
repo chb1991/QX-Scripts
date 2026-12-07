@@ -1,33 +1,33 @@
-# 京东去广告与界面极致精简 (Quantumult X 重写与 MitM)
-# 原作者: Hey-sayiwanna (v18) | Quantumult X 适配版
+#!name=京东去广告与界面极致精简（Quantumult X 优化版）
+#!desc=基于 Hey-sayiwanna JDPure v19 适配优化，需配合 JDPure.filter.list 分流使用。开关可在京东「我的 → 设置 → 去广告设置」中调整。仅供个人学习研究使用，禁止商业用途。
+#!author=Hey-sayiwanna
+#!homepage=https://github.com/Hey-sayiwanna/Surge-Modules
+#!date=2026-12-07
 
 hostname = api.m.jd.com, beta-api.m.jd.com, api-ai.jd.com, color.jddj.com, pro.m.jd.com, h5static.m.jd.com, storage.jd.com, storage.360buyimg.com, mars.jd.com, sh.jd.com, ccc-x.jd.com, uranus.jd.com, saturn.jd.com, perf.m.jd.com, perf-lite.m.jd.com, ex.m.jd.com, cactus.jd.com, h5speed.m.jd.com, cltm.jd.com, anti-sdk-report.m.jd.com, dsap.jd.com, mllog.jd.com, policy.jd.com, sgm-w.jd.com, talos-transfer.jd.com
 
-# 剥离京东 16.2+ 原生网关响应加密协商头（j-e-c / j-e-h）与字典压缩头（available-dictionary）
-^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ url request-header (\r\n)(?i:j-e-c):[^\r\n]+(\r\n) request-header $2
-^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ url request-header (\r\n)(?i:j-e-h):[^\r\n]+(\r\n) request-header $2
-^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ url request-header (\r\n)(?i:available-dictionary):[^\r\n]+(\r\n) request-header $2
+# 一、京东「我的 → 设置 → 去广告设置」本地可视化开关页（POST 保存需读取请求体，单独采用 script-analyze-echo-response）
+^https?:\/\/pro\.m\.jd\.com\/jdpure\/save url script-analyze-echo-response https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.v18.js
+^https?:\/\/pro\.m\.jd\.com\/jdpure\/ url script-echo-response https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.v18.js
 
-# 阻断 HTTPDNS URL、看视频赚现金活动页、消息页透明图、底栏角标与购物车挂件
-^https?:\/\/dns\.jd\.com\/ url reject
+# 二、弹窗、引导气泡、底栏轮播角标、直播红包雨气泡、搜索框推广词与 cfc_traces 链路追踪：精确返回原版 JSON 结构，防止客户端重试
+^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*|cornerCarousel|getBubbleInfo|searchBoxWord|cfc_traces)(?:&|$) url script-echo-response https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.v18.js
+^https?:\/\/color\.jddj\.com\/client\.action\?(?:.*&)?functionId=search_recommendRanking(?:&|$) url script-echo-response https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.v18.js
+
+# 三、刷视频赚现金活动页、底栏动态角标、购物车砸金蛋悬浮窗、消息页图标左对齐透明占位图（原生 C++ 层直接响应，零 JS 开销）
 ^https?:\/\/pro\.m\.jd\.com\/mall\/active\/3LdUeBmbQLYm1FK7rnv7E2tLuNLS\/ url reject-200
-^https?:\/\/storage\.360buyimg\.com\/jdpure\/blank\.png url reject-img
 ^https?:\/\/storage\.jd\.com\/appcms\/\d+homeLabel\w*\.json url reject-dict
 ^https?:\/\/storage\.360buyimg\.com\/appcartsoa\/(?:client\/cart_egg_entry|datataro)\.json url reject-dict
+^https?:\/\/storage\.360buyimg\.com\/jdpure\/blank\.png url reject-img
 
-# 高频曝光上报与后台监控日志本地 0ms 秒回 200 空 JSON（省电防重试）
+# 四、高频商品曝光上报（sh.jd.com/j/）、广告点击计数与客户端监控日志：本地秒回 200 空对象（零 JS 开销，避免整域封禁误伤 policy 等正常网页）
 ^https?:\/\/sh\.jd\.com\/j\/ url reject-dict
 ^https?:\/\/ccc-x\.jd\.com\/dsp\/ url reject-dict
 ^https?:\/\/(?:mars\.jd\.com\/log\/|uranus\.jd\.com\/log\/|saturn\.jd\.com\/log\/|perf(?:-lite)?\.m\.jd\.com\/app_monitor\/|ex\.m\.jd\.com\/exception_monitor\/|cactus\.jd\.com\/behavior_report|h5speed\.m\.jd\.com\/(?:v\d+|event)\/|cltm\.jd\.com\/event\/|anti-sdk-report\.m\.jd\.com\/|dsap\.jd\.com\/api\/v\d+\/websdk\/report|mllog\.jd\.com\/|policy\.jd\.com\/m\/log\/|sgm-w\.jd\.com\/h5|talos-transfer\.jd\.com\/upload) url reject-dict
-^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=cfc_traces(?:&|$) url reject-dict
 
-# 弹窗、引导气泡、底栏轮播角标、搜索框推广词返回精确空结构 JSON
-^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*|cornerCarousel|getBubbleInfo|searchBoxWord)(?:&|$) url script-echo-response https://raw.githubusercontent.com/chb1991/QX-Scripts/main/JDPure.qx.js
-^https?:\/\/color\.jddj\.com\/client\.action\?(?:.*&)?functionId=search_recommendRanking(?:&|$) url script-echo-response https://raw.githubusercontent.com/chb1991/QX-Scripts/main/JDPure.qx.js
+# 五、核心业务接口 JSON 净化与秒送购物页 / 新品页 H5 净化（直接引用原作者原生兼容 QX 的 JDPure.v18.js）
+^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|myOrderInfo|deliverLayer|orderTrackBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_\d+|hours_feeds_page|wmHome|dp\w*|dianping\w*|uniformRecommend\w*|payFinish\w*|getPayFinish\w*|queryMessages\w*|accountButtonV714|msgConfig|cart|qryAppBabelFloors|queryUpgradeMultiTab|myjdSetBusiness|jdDiscoveryFloorWithList|videoHb_newCustomerHbLayer|hotSearchTerms|wareBusiness|queryWechatDomainActivity_jsf)(?:&|$) url script-response-body https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.v18.js
+^https?:\/\/(?:pro|h5static)\.m\.jd\.com\/mall\/active\/(?:3qiRpDyYgnnYFbuzuTatBgbKdtFr|3ejBfFZtaQMQ4RYpBxHekmm9vyrs)\/ url script-response-body https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.v18.js
 
-# 京东「我的 → 设置 → 去广告设置」本地开关页面
-^https?:\/\/pro\.m\.jd\.com\/jdpure\/ url script-echo-response https://raw.githubusercontent.com/chb1991/QX-Scripts/main/JDPure.qx.js
-
-# 核心接口与 H5 活动页响应净化
-^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|myOrderInfo|deliverLayer|orderTrackBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_\d+|hours_feeds_page|wmHome|dp\w*|dianping\w*|uniformRecommend\w*|payFinish\w*|getPayFinish\w*|queryMessages\w*|accountButtonV714|msgConfig|cart|qryAppBabelFloors|queryUpgradeMultiTab|myjdSetBusiness|jdDiscoveryFloorWithList|videoHb_newCustomerHbLayer|hotSearchTerms|wareBusiness|queryWechatDomainActivity_jsf)(?:&|$) url script-response-body https://raw.githubusercontent.com/chb1991/QX-Scripts/main/JDPure.qx.js
-^https?:\/\/(?:pro|h5static)\.m\.jd\.com\/mall\/active\/(?:3qiRpDyYgnnYFbuzuTatBgbKdtFr|3ejBfFZtaQMQ4RYpBxHekmm9vyrs)\/ url script-response-body https://raw.githubusercontent.com/chb1991/QX-Scripts/main/JDPure.qx.js
+# 六、单条正则无痕剥离响应加密协商头（j-e-c / j-e-h）与字典压缩头（available-dictionary），不注入任何额外自定义特征头，置于末尾避免遮蔽前置本地应答
+^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ url request-header ([^\r\n])(?:\r\n(?i:j-e-[ch]|available-dictionary):[^\r\n]*)+ request-header $1
