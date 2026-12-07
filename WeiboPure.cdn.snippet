@@ -1,0 +1,48 @@
+# 微博去广告与极致精简 (Quantumult X 重写与 MitM)
+# 原作者: Hey-sayiwanna (v19) | Quantumult X 适配版
+
+hostname = api.weibo.cn, mapi.weibo.com, weibointl.api.weibo.cn, dp.im.weibo.cn, *.uve.weibo.com, tqt.weibo.cn, new.vip.weibo.cn, ai.s.weibo.com, sdkmonitor.biz.weibo.com
+
+# 微博私有明文 HTTP IP 直连 HTTPDNS 路径精准秒断（原 [Rule] URL-REGEX）
+^http:\/\/(?:[0-9]+\.){3}[0-9]+(?:\/v?\d+)?\/(?:sign_)?(?:(?:d|ss)[46]?|resolve)\?appkey= url reject
+
+# 屏蔽启动时 SDK 监控与动态动效广告资源包预拉取
+^https?:\/\/sdkmonitor\.biz\.weibo\.com\/common-resource(?:\?|$) url reject-dict
+
+# 屏蔽每点开帖子后台自动预载的「微博智搜」AI 聊天卡片与追问词生成
+^https?:\/\/ai\.s\.weibo\.com\/api\/chat\/pm\/preload\.json url script-echo-response https://cdn.jsdelivr.net/gh/chb1991/QX-Scripts@main/WeiboPure.qx.js
+^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/direct_messages\/ai_may_be_ask_(?:show|generate)(?:\?|$) url script-echo-response https://cdn.jsdelivr.net/gh/chb1991/QX-Scripts@main/WeiboPure.qx.js
+
+# 阻断首页左上角「超话」侧边抽屉流预载与拉取
+^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/statuses\/container_timeline_topic\?(?:.*&)?(?:fid|flowId|fromlog)=232590_-_left_discovery url script-echo-response https://cdn.jsdelivr.net/gh/chb1991/QX-Scripts@main/WeiboPure.qx.js
+
+# 屏蔽首页关注流顶部整排直播头像横栏
+^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:!\/)?live\/media_homelist(?:\?|$) url script-echo-response https://cdn.jsdelivr.net/gh/chb1991/QX-Scripts@main/WeiboPure.qx.js
+
+# 屏蔽点赞与刷视频突发「领金币 / +0.03元现金 / 限时宝箱红包」外部任务激励、自动签到弹窗及任务弹窗接口
+^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:!\/task\/[\w\/]*|checkin\/(?:add|show|list|stream|popup|task|reward|info)|ug\/(?:checkin|task|gold|coin|incentive|welfare)\/[\w\/]*)(?:\?|$) url script-echo-response https://cdn.jsdelivr.net/gh/chb1991/QX-Scripts@main/WeiboPure.qx.js
+
+# 屏蔽双端信息流广告拉取、评论弹幕、正向推荐流、好友气泡、每日弹窗与红包轮询
+^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:ad\/[\w\/]*|comments\/bullet_screens|statuses\/(?:container_positive|push_info|friends\/bubble)|ug\/(?:checkin\/(?:list|stream)|read\/redpacket\/config)|push\/(?:daily|info)|!\/multimedia\/video\/red_package\/[\w\/]*|video\/(?:redpacket|tiny_video_info_show)|photo\/info|vote\/get_vote_detail|account\/recommend_interesttags|profile\/recommend_popuser)(?:\?|$) url reject-dict
+
+# 屏蔽搜索框滚动热词轮询、超话底部红点与弹窗/Toast 挂件
+^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:!\/chaohua\/discovery\/home_bottom\/switch|!\/huati\/(?:discovery_home_bottom_getdotinfo|mobile_discovery_searchchange)|!\/wbox\/\w+\/(?:home_bottom_modal|home_bottom_toast|interest_category)|!\/(?:search\/finder_nav_polling|sug\/list\/finderchange|was\/finder\/searchbarchange)|search\/finder_nav_polling|hot\/hours_spotlight)(?:\?|$) url reject-dict
+
+# 微博轻享版专属：本地 0ms 秒回开屏联投广告、搜索框默认推广填词、热搜推荐用户与私信绿洲树洞推荐位
+^https?:\/\/weibointl\.api\.weibo\.c(?:n|om)\/portal\.php\?(?:.*&)?a=get_coopen_ads(?:&|$) url script-echo-response https://cdn.jsdelivr.net/gh/chb1991/QX-Scripts@main/WeiboPure.qx.js
+^https?:\/\/weibointl\.api\.weibo\.c(?:n|om)\/portal\.php\?(?:.*&)?a=get_searching_info(?:&|$) url script-echo-response https://cdn.jsdelivr.net/gh/chb1991/QX-Scripts@main/WeiboPure.qx.js
+^https?:\/\/weibointl\.api\.weibo\.c(?:n|om)\/portal\.php\?(?:.*&)?a=(?:hot_search_users|treehole)(?:&|$) url script-echo-response https://cdn.jsdelivr.net/gh/chb1991/QX-Scripts@main/WeiboPure.qx.js
+
+# 微博轻享版 7.2.7+ 广点通/灵云开屏竞价与摇一摇广告决策接口 + 实时开屏快速跳过(4016)
+^https?:\/\/tqt\.weibo\.cn\/(?:api\/fortune\/decisionMaker|data\/collect\.php|sdk\/v\d+\/conf) url reject-dict
+^https?:\/\/bootrealtime\.uve\.weibo\.com\/v\d+\/ad\/realtime url script-echo-response https://cdn.jsdelivr.net/gh/chb1991/QX-Scripts@main/WeiboPure.qx.js
+^https?:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/(?:get-lbs-cell-info\.php|sdkconfig\.php) url reject-dict
+
+# 极速接管「微博」主版与双端共用核心流
+^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:push\/active|account\/login|device\/get|remind\/unread_count|client\/(?:publisher_list|abserver_list|get_grayfeature|interrupt)|!\/client\/light_skin|checkin\/[\w\/]*|groups\/(?:allgroups(?:\/v\d+)?|timeline)|cardlist|page|0?flowpage|flowlist|searchall|search\/(?:finder|container_discover|container_timeline)|!\/huati\/discovery_home_bottom_channels|container\/(?:asyn|get_item)|statuses\/(?:(?!.*[?&]c=weicoabroad)(?:container_detail(?=\?|$)|extend|show|longtext_show_batch)|container_detail_(?:comment|mix|forward)|container_timeline(?:_hot|_topic|_topicpage|_unread)?|unread_hot_timeline|unread_friends_timeline|unread_topic_timeline|friends\/timeline|friends_timeline|repost_timeline|video_mixtimeline)|\w{5}\/(?:statuses_unread_hot_timeline|timeline|cardlist)|comments\/(?:build_comments|mix_comments)|(?!.*[?&]c=weicoabroad)profile\/(?:me|userinfo|container_timeline|statuses\/tab|dealatt)|(?!.*[?&]c=weicoabroad)like\/set_like|friendships\/(?:create|destroy)|direct_messages\/user_list|messageflow\/notice|video\/(?:remind_info|home_channels|detail_frame|comment_half_screen|flow_video_list|flow_stream|flow_stream_cache|tiny_stream_video_list|full_screen_stream|tiny_stream_mid_detail|community_tab))(?:\?|$) url script-response-body https://cdn.jsdelivr.net/gh/chb1991/QX-Scripts@main/WeiboPure.qx.js
+
+# 接管「微博轻享版」portal.php、主版私信入口与桌面图标/皮肤解锁
+^https?:\/\/(?:weibointl\.api\.weibo\.c(?:n|om)\/portal\.php\?(?:.*&)?a=(?!(?:get_coopen_ads|get_searching_info|hot_search_users|treehole|get_feedback|show|user_footprint_new|forbid_footprint)(?:&|$))\w+|new\.vip\.weibo\.cn\/(?:aj\/(?:appicon|iconstyle)\/\w+|littleskin\/preview)|dp\.im\.weibo\.cn\/entrance(?:\?|$)) url script-response-body https://cdn.jsdelivr.net/gh/chb1991/QX-Scripts@main/WeiboPure.qx.js
+
+# 接管双端开屏广告预下载清理
+^https?:\/\/(?:bootpreload\.uve\.weibo\.com\/v\d+\/ad\/preload|sdkapp\.uve\.weibo\.com\/interface\/sdk\/sdkad\.php|wbapp\.uve\.weibo\.com\/(?:preload\/get_ad|wbapplua\/wbpullad\.lua))(?:\?|$) url script-response-body https://cdn.jsdelivr.net/gh/chb1991/QX-Scripts@main/WeiboPure.qx.js

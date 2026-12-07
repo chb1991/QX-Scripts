@@ -1,0 +1,40 @@
+# 微博去广告与极致精简 (Quantumult X 分流规则)
+# 原作者: Hey-sayiwanna (v19)
+
+# 微博私有 HTTPDNS 与 Spotlight 词包秒拒
+HOST, dns.weibo.cn, reject
+HOST, spotlight.sinaimg.cn, reject
+
+# 纯广告图片、曝光监播与第三方开屏 SDK 秒断
+HOST-SUFFIX, api.touch-moblie.com, reject
+HOST, huodong.weibo.cn, reject
+HOST, adstrategy.biz.weibo.com, reject
+HOST, kadmimage.biz.weibo.com, reject
+HOST, adimg.uve.weibo.com, reject
+HOST, adimg.vue.weibo.com, reject
+HOST, fastimage.uve.weibo.com, reject
+HOST, click.uve.weibo.com, reject
+HOST, datacollection.uve.weibo.com, reject
+HOST, preload-click.uve.weibo.com, reject
+HOST, preload-impression.uve.weibo.com, reject
+HOST, zymo.mps.weibo.com, reject
+HOST, alitui.weibo.com, reject
+HOST, alitui.weibo.com.cn, reject
+HOST, wax.weibo.com, reject
+HOST, wax.weibo.com.cn, reject
+HOST, tui.weibo.com, reject
+HOST, adpinpai.video.weibocdn.com, reject
+HOST, game.weibo.com, reject
+HOST, game.weibo.cn, reject
+HOST, sbeacon.sina.com.cn, reject
+
+# 关键流畅度保障：显式放行双端 API、WBox H5、图片视频 CDN 与互联 SDK 直连
+HOST-SUFFIX, uve.weibo.com, direct
+HOST-SUFFIX, weibo.com, direct
+HOST-SUFFIX, weibocdn.com, direct
+HOST-SUFFIX, weibo.cn, direct
+HOST-SUFFIX, sinaimg.cn, direct
+HOST-SUFFIX, sina.cn, direct
+HOST-SUFFIX, sinajs.cn, direct
+HOST-SUFFIX, xdrun.com, direct
+HOST-SUFFIX, connect.qq.com, direct
