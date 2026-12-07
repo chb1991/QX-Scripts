@@ -1,0 +1,7 @@
+# 飞猪去广告（Quantumult X 分流规则）
+# 原项目作者: 杏九 (https://github.com/xingjiu29/Fliggy)
+
+host-suffix, h-adashx.ut.fliggy.com, reject
+host-suffix, wgo.mmstat.com, reject
+host-suffix, log.mmstat.com, reject
+host-suffix, s-gm.mmstat.com, reject

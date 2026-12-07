@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>飞猪去广告 · 一键导入 Quantumult X</title>
+  <style>
+    :root {
+      --bg: #f2f2f7;
+      --card: #ffffff;
+      --fg: #1c1c1e;
+      --sub: #6c6c70;
+      --line: #e5e5ea;
+      --brand: #ff9900;
+      --brand-active: #db8200;
+      --accent-bg: #fff7e6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --card: #1c1c1e;
+        --fg: #f2f2f7;
+        --sub: #98989d;
+        --line: #38383a;
+        --accent-bg: #2e2410;
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      padding: 24px 16px calc(36px + env(safe-area-inset-bottom));
+      max-width: 520px;
+      margin-inline: auto;
+    }
+    .hero { text-align: center; padding: 12px 0 20px; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand);
+      background: var(--accent-bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 8px; font-size: 22px; font-weight: 700; }
+    .subtitle { margin: 0; font-size: 14px; color: var(--sub); line-height: 1.5; }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--brand);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 0;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn:active { background: var(--brand-active); transform: scale(0.99); }
+    .mirror-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+    }
+    .mirror-row span { color: var(--sub); font-size: 12px; display: block; margin-top: 2px; }
+    select {
+      font-size: 14px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--fg);
+    }
+    h2 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+    ol { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.75; color: var(--fg); }
+    li + li { margin-top: 4px; }
+    .url-box {
+      font-size: 12px;
+      color: var(--sub);
+      word-break: break-all;
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <div class="badge">Quantumult X 专用一键配置</div>
+    <h1>飞猪旅行 去广告精简</h1>
+    <p class="subtitle">去开屏、首页猜你喜欢、我的页营销位、搜索榜单，精简酒店/机票/火车票/租车/汽车票页</p>
+  </div>
+
+  <div class="card">
+    <div class="mirror-row">
+      <div>
+        <strong>规则拉取线路</strong>
+        <span>QX 已开启代理选默认原源，未开代理可选 CDN</span>
+      </div>
+      <select id="lineSelect">
+        <option value="raw" selected>GitHub Raw（默认）</option>
+        <option value="cdn">jsDelivr CDN（免代理）</option>
+      </select>
+    </div>
+    <a id="importBtn" class="btn" href="#">一键导入到 Quantumult X</a>
+  </div>
+
+  <div class="card">
+    <h2>只需 2 步生效</h2>
+    <ol>
+      <li>在 <strong>Safari 浏览器</strong>点上方「一键导入」，弹窗点<strong>「打开」</strong>，在 QX 确认框点右上角<strong>「好」</strong>。</li>
+      <li>确认「飞猪去广告分流」位于通用直连规则上方，且已打开 <strong>重写</strong> 与 <strong>MitM</strong>，随后<strong>划掉飞猪后台重开</strong>即可！</li>
+    </ol>
+    <div class="url-box" id="previewUrls"></div>
+  </div>
+
+  <script>
+    (function () {
+      var REPO_OWNER = "chb1991";
+      var REPO_NAME = "QX-Scripts";
+
+      var select = document.getElementById("lineSelect");
+      var btn = document.getElementById("importBtn");
+      var preview = document.getElementById("previewUrls");
+
+      function updateLink() {
+        var useCdn = select.value === "cdn";
+        var base = useCdn
+          ? "https://cdn.jsdelivr.net/gh/" + REPO_OWNER + "/" + REPO_NAME + "@main"
+          : "https://raw.githubusercontent.com/" + REPO_OWNER + "/" + REPO_NAME + "/main";
+        var rewriteFile = useCdn ? "/Fliggy.cdn.snippet" : "/Fliggy.rewrite.snippet";
+        var filterUrl = base + "/Fliggy.filter.list";
+        var rewriteUrl = base + rewriteFile;
+
+        var payload = {
+          filter_remote: [
+            filterUrl + ", tag=飞猪去广告分流, update-interval=86400, opt-parser=false, enabled=true"
+          ],
+          rewrite_remote: [
+            rewriteUrl + ", tag=飞猪去广告精简, update-interval=86400, opt-parser=false, enabled=true"
+          ]
+        };
+
+        var qxUrl = "quantumult-x:///add-resource?remote-resource=" + encodeURIComponent(JSON.stringify(payload));
+        btn.href = qxUrl;
+        preview.innerHTML = "<strong>分流订阅：</strong>" + filterUrl + "<br><strong>重写订阅：</strong>" + rewriteUrl;
+      }
+
+      select.onchange = updateLink;
+      updateLink();
+    })();
+  </script>
+</body>
+</html>

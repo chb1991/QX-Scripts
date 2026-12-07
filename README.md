@@ -4,6 +4,7 @@
 
 - 🛒 **[京东 & 京东外卖 去广告精简（一键导入 QX）](https://raw.githack.com/chb1991/QX-Scripts/main/index.html)**
 - 👁️ **[微博 & 微博轻享版 去广告精简（一键导入 QX）](https://raw.githack.com/chb1991/QX-Scripts/main/weibo.html)**
+- ✈️ **[飞猪旅行 去广告精简（一键导入 QX）](https://raw.githack.com/chb1991/QX-Scripts/main/fliggy.html)**
 
 ---
 
@@ -16,3 +17,7 @@
 #### 2. 微博去广告精简 (v20)
 - 分流：`https://raw.githubusercontent.com/chb1991/QX-Scripts/main/WeiboPure.filter.list`
 - 重写：`https://raw.githubusercontent.com/chb1991/QX-Scripts/main/WeiboPure.rewrite.snippet`
+
+#### 3. 飞猪去广告精简
+- 分流：`https://raw.githubusercontent.com/chb1991/QX-Scripts/main/Fliggy.filter.list`
+- 重写：`https://raw.githubusercontent.com/chb1991/QX-Scripts/main/Fliggy.rewrite.snippet`

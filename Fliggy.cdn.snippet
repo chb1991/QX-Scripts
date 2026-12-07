@@ -1,0 +1,12 @@
+#!name=飞猪去广告（Quantumult X 适配版）
+#!desc=移除开屏广告、「首页」猜你喜欢、推广位、「我的」页营销位、底部瀑布流、「搜索」页搜索发现与榜单、商品详情页底部为你推荐、精简酒店/机票/火车票/租车/汽车票页
+#!author=杏九
+#!homepage=https://github.com/xingjiu29/Fliggy
+
+hostname = acs.m.taobao.com
+
+# 一、24 个推广、推荐瀑布流、弹窗与频道底部营销接口直接返回 200 空 JSON（对应原插件 24 条 reject_dict(200)）
+^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.(?:fliggy\.crm\.(?:pageresources|popresource|screen\.predict)|fliggy\.tripzoo\.newcrowd\.couponlist|fliggy\.recommend\.common\.guess\.tab\.feeds|trip\.my\.recommendcard|trip\.marketing\.section|trip\.hotel\.(?:bnbguessyoulikev2|guess\.recommend|homerecommend|hotelhome|recommend)|trip\.train\.(?:coupon|queryrecommendroute|homepage|searchranklist)|trip\.tfsug\.(?:home\.topbanner|sug\.list|home)|trip\.traffic\.(?:prefetchresource|homepage\.gateway)|trip\.cheap\.flight\.suggest|trip\.bus\.bushomepage|trip\.ftaxi\.promotion\.cards\.suggest)(?:\/|\?|$) url reject-dict
+
+# 二、开屏策略、角标、搜索热词、商详「看了又看」与首页 DSL 猜你喜欢精细净化
+^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.(?:fliggy\.crm\.screen\.availablesplashstrategies|trip\.badge\.query|trip\.search\.hotword\.rax|fliggy\.traveldetail\.ultron\.detail\.thirdscreen\.get|fliggy\.ssif\.pattern\.home|fliggy\.guide\.pattern\.route)\/[0-9.]+ url script-response-body https://cdn.jsdelivr.net/gh/chb1991/QX-Scripts@main/Fliggy.qx.js
