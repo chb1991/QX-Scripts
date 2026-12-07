@@ -1,40 +1,42 @@
-# 微博去广告与极致精简 (Quantumult X 分流规则)
-# 原作者: Hey-sayiwanna (v19)
+# 微博去广告与极致精简（Quantumult X 分流规则）
+# 原项目作者: Hey-sayiwanna (https://github.com/Hey-sayiwanna/Surge-Modules)
+# 适用版本: WeiboPure v20 | 仅供个人学习研究与交流使用，禁止商业用途
+# 注意事项: 引用时请勿设置 force-policy（保持规则自带的 reject / direct 策略），并置于通用广告过滤与国内直连规则之前
 
-# 微博私有 HTTPDNS 与 Spotlight 词包秒拒
-HOST, dns.weibo.cn, reject
-HOST, spotlight.sinaimg.cn, reject
+# 1. 微博私有 HTTPDNS 与 Spotlight 词包连接层秒拒
+host, dns.weibo.cn, reject
+host, spotlight.sinaimg.cn, reject
 
-# 纯广告图片、曝光监播与第三方开屏 SDK 秒断
-HOST-SUFFIX, api.touch-moblie.com, reject
-HOST, huodong.weibo.cn, reject
-HOST, adstrategy.biz.weibo.com, reject
-HOST, kadmimage.biz.weibo.com, reject
-HOST, adimg.uve.weibo.com, reject
-HOST, adimg.vue.weibo.com, reject
-HOST, fastimage.uve.weibo.com, reject
-HOST, click.uve.weibo.com, reject
-HOST, datacollection.uve.weibo.com, reject
-HOST, preload-click.uve.weibo.com, reject
-HOST, preload-impression.uve.weibo.com, reject
-HOST, zymo.mps.weibo.com, reject
-HOST, alitui.weibo.com, reject
-HOST, alitui.weibo.com.cn, reject
-HOST, wax.weibo.com, reject
-HOST, wax.weibo.com.cn, reject
-HOST, tui.weibo.com, reject
-HOST, adpinpai.video.weibocdn.com, reject
-HOST, game.weibo.com, reject
-HOST, game.weibo.cn, reject
-HOST, sbeacon.sina.com.cn, reject
+# 2. 纯广告图片、曝光监播与第三方开屏 SDK 连接层秒断
+host-suffix, api.touch-moblie.com, reject
+host, huodong.weibo.cn, reject
+host, adstrategy.biz.weibo.com, reject
+host, kadmimage.biz.weibo.com, reject
+host, adimg.uve.weibo.com, reject
+host, adimg.vue.weibo.com, reject
+host, fastimage.uve.weibo.com, reject
+host, click.uve.weibo.com, reject
+host, datacollection.uve.weibo.com, reject
+host, preload-click.uve.weibo.com, reject
+host, preload-impression.uve.weibo.com, reject
+host, zymo.mps.weibo.com, reject
+host, alitui.weibo.com, reject
+host, alitui.weibo.com.cn, reject
+host, wax.weibo.com, reject
+host, wax.weibo.com.cn, reject
+host, tui.weibo.com, reject
+host, adpinpai.video.weibocdn.com, reject
+host, game.weibo.com, reject
+host, game.weibo.cn, reject
+host, sbeacon.sina.com.cn, reject
 
-# 关键流畅度保障：显式放行双端 API、WBox H5、图片视频 CDN 与互联 SDK 直连
-HOST-SUFFIX, uve.weibo.com, direct
-HOST-SUFFIX, weibo.com, direct
-HOST-SUFFIX, weibocdn.com, direct
-HOST-SUFFIX, weibo.cn, direct
-HOST-SUFFIX, sinaimg.cn, direct
-HOST-SUFFIX, sina.cn, direct
-HOST-SUFFIX, sinajs.cn, direct
-HOST-SUFFIX, xdrun.com, direct
-HOST-SUFFIX, connect.qq.com, direct
+# 3. 关键流畅度保障：显式放行双端 API、WBox H5、图片视频 CDN 与互联 SDK 直连
+host-suffix, uve.weibo.com, direct
+host-suffix, weibo.com, direct
+host-suffix, weibocdn.com, direct
+host-suffix, weibo.cn, direct
+host-suffix, sinaimg.cn, direct
+host-suffix, sina.cn, direct
+host-suffix, sinajs.cn, direct
+host-suffix, xdrun.com, direct
+host-suffix, connect.qq.com, direct

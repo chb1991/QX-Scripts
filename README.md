@@ -13,6 +13,6 @@
 - 分流：`https://raw.githubusercontent.com/chb1991/QX-Scripts/main/JDPure.filter.list`
 - 重写：`https://raw.githubusercontent.com/chb1991/QX-Scripts/main/JDPure.rewrite.snippet`
 
-#### 2. 微博去广告精简 (v19)
+#### 2. 微博去广告精简 (v20)
 - 分流：`https://raw.githubusercontent.com/chb1991/QX-Scripts/main/WeiboPure.filter.list`
 - 重写：`https://raw.githubusercontent.com/chb1991/QX-Scripts/main/WeiboPure.rewrite.snippet`
