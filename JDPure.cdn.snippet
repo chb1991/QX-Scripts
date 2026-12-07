@@ -1,0 +1,33 @@
+# 京东去广告与界面极致精简 (Quantumult X 重写与 MitM)
+# 原作者: Hey-sayiwanna (v18) | Quantumult X 适配版
+
+hostname = api.m.jd.com, beta-api.m.jd.com, api-ai.jd.com, color.jddj.com, pro.m.jd.com, h5static.m.jd.com, storage.jd.com, storage.360buyimg.com, mars.jd.com, sh.jd.com, ccc-x.jd.com, uranus.jd.com, saturn.jd.com, perf.m.jd.com, perf-lite.m.jd.com, ex.m.jd.com, cactus.jd.com, h5speed.m.jd.com, cltm.jd.com, anti-sdk-report.m.jd.com, dsap.jd.com, mllog.jd.com, policy.jd.com, sgm-w.jd.com, talos-transfer.jd.com
+
+# 剥离京东 16.2+ 原生网关响应加密协商头（j-e-c / j-e-h）与字典压缩头（available-dictionary）
+^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ url request-header (\r\n)(?i:j-e-c):[^\r\n]+(\r\n) request-header $2
+^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ url request-header (\r\n)(?i:j-e-h):[^\r\n]+(\r\n) request-header $2
+^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ url request-header (\r\n)(?i:available-dictionary):[^\r\n]+(\r\n) request-header $2
+
+# 阻断 HTTPDNS URL、看视频赚现金活动页、消息页透明图、底栏角标与购物车挂件
+^https?:\/\/dns\.jd\.com\/ url reject
+^https?:\/\/pro\.m\.jd\.com\/mall\/active\/3LdUeBmbQLYm1FK7rnv7E2tLuNLS\/ url reject-200
+^https?:\/\/storage\.360buyimg\.com\/jdpure\/blank\.png url reject-img
+^https?:\/\/storage\.jd\.com\/appcms\/\d+homeLabel\w*\.json url reject-dict
+^https?:\/\/storage\.360buyimg\.com\/appcartsoa\/(?:client\/cart_egg_entry|datataro)\.json url reject-dict
+
+# 高频曝光上报与后台监控日志本地 0ms 秒回 200 空 JSON（省电防重试）
+^https?:\/\/sh\.jd\.com\/j\/ url reject-dict
+^https?:\/\/ccc-x\.jd\.com\/dsp\/ url reject-dict
+^https?:\/\/(?:mars\.jd\.com\/log\/|uranus\.jd\.com\/log\/|saturn\.jd\.com\/log\/|perf(?:-lite)?\.m\.jd\.com\/app_monitor\/|ex\.m\.jd\.com\/exception_monitor\/|cactus\.jd\.com\/behavior_report|h5speed\.m\.jd\.com\/(?:v\d+|event)\/|cltm\.jd\.com\/event\/|anti-sdk-report\.m\.jd\.com\/|dsap\.jd\.com\/api\/v\d+\/websdk\/report|mllog\.jd\.com\/|policy\.jd\.com\/m\/log\/|sgm-w\.jd\.com\/h5|talos-transfer\.jd\.com\/upload) url reject-dict
+^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=cfc_traces(?:&|$) url reject-dict
+
+# 弹窗、引导气泡、底栏轮播角标、搜索框推广词返回精确空结构 JSON
+^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*|cornerCarousel|getBubbleInfo|searchBoxWord)(?:&|$) url script-echo-response https://cdn.jsdelivr.net/gh/chb1991/QX-Scripts@main/JDPure.qx.js
+^https?:\/\/color\.jddj\.com\/client\.action\?(?:.*&)?functionId=search_recommendRanking(?:&|$) url script-echo-response https://cdn.jsdelivr.net/gh/chb1991/QX-Scripts@main/JDPure.qx.js
+
+# 京东「我的 → 设置 → 去广告设置」本地开关页面
+^https?:\/\/pro\.m\.jd\.com\/jdpure\/ url script-echo-response https://cdn.jsdelivr.net/gh/chb1991/QX-Scripts@main/JDPure.qx.js
+
+# 核心接口与 H5 活动页响应净化
+^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|myOrderInfo|deliverLayer|orderTrackBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_\d+|hours_feeds_page|wmHome|dp\w*|dianping\w*|uniformRecommend\w*|payFinish\w*|getPayFinish\w*|queryMessages\w*|accountButtonV714|msgConfig|cart|qryAppBabelFloors|queryUpgradeMultiTab|myjdSetBusiness|jdDiscoveryFloorWithList|videoHb_newCustomerHbLayer|hotSearchTerms|wareBusiness|queryWechatDomainActivity_jsf)(?:&|$) url script-response-body https://cdn.jsdelivr.net/gh/chb1991/QX-Scripts@main/JDPure.qx.js
+^https?:\/\/(?:pro|h5static)\.m\.jd\.com\/mall\/active\/(?:3qiRpDyYgnnYFbuzuTatBgbKdtFr|3ejBfFZtaQMQ4RYpBxHekmm9vyrs)\/ url script-response-body https://cdn.jsdelivr.net/gh/chb1991/QX-Scripts@main/JDPure.qx.js
